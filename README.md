@@ -43,8 +43,13 @@ The no-fade baseline has a Task B RMSE of 0.374 Ah.
   reliable on average.
 - **For an unseen cell, the choice of model hardly matters.** The error
   depends on which cell is held out: 0.046 Ah for B0018, 0.186 Ah for
-  B0006. EOL at 1.4 Ah is missed by 11–74 cycles, and B0007 never reaches
-  1.4 Ah. Cell-to-cell variability limits generalisation.
+  B0006. With the exponential model, the EOL at 1.4 Ah is missed by 11, 20
+  and 74 cycles for B0005, B0018 and B0006 (the other models are within 9–76
+  cycles), and B0007 never reaches 1.4 Ah in its record, so its EOL is
+  censored. Cell-to-cell variability limits generalisation.
+
+![Task A: predicting the rest of a known cell](results/figures/fig3_task_a.png)
+![Task B: predicting an unseen cell](results/figures/fig4_task_b.png)
 
 ## Dataset
 
@@ -55,7 +60,7 @@ The no-fade baseline has a Task B RMSE of 0.374 Ah.
 | Citation | B. Saha and K. Goebel (2007). "Battery Data Set", NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA |
 | Repository page | https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/ |
 | Original download | https://phm-datasets.s3.amazonaws.com/NASA/5.+Battery+Data+Set.zip |
-| Where we got this CSV | **TODO (team): the Moodle / Kaggle link the file came from** |
+| Where we got this CSV | Kaggle, dataset "NASA Battery Degradation Dataset (Cycle-Level CSV)" by yashxss (a processed, cycle-level version of the NASA data; we use the file as downloaded and did not re-derive it from the original NASA files) |
 
 The CSV is a processed, cycle-level version of the NASA data: one row per
 discharge cycle, 1,415 rows, 34 cells. Columns: `battery_id`, `cycle`,
@@ -116,8 +121,8 @@ paper/               LaTeX source of the paper (upload this folder to Overleaf)
 You need conda (Miniconda or Anaconda).
 
 ```bash
-git clone https://github.com/BayramSafikhanov-cell/cspc-capstone-codingwarriors.git
-cd cspc-capstone-codingwarriors
+git clone https://github.com/mickael044/nasa-battery.git
+cd nasa-battery
 conda env create -f environment.yml
 conda activate cspc-battery
 
@@ -162,6 +167,20 @@ whole `paper/` folder to Overleaf and compile there.
   the Shapiro–Wilk test and the lag-1 autocorrelation.
 - **No data leakage.** Cycles are never split at random. Task A trains only
   on earlier cycles of the same cell. Task B trains only on other cells.
+
+## Limitations
+
+- Only four cells (B0005, B0006, B0007, B0018) have complete records under one
+  protocol, so the Task B conclusions rest on four held-out cells.
+- Task B trains on only three cells at a time; the spread between cells is
+  larger than the difference between the models.
+- B0007 does not reach 1.4 Ah in its record, so its EOL error cannot be
+  computed (censored).
+- Residuals are strongly autocorrelated (capacity regeneration), so the fitted
+  curves ignore structure that the models cannot express; RMSE alone
+  understates this.
+- The CSV is a third-party processed version of the NASA data; we did not
+  re-derive it from the original files.
 
 ## Contributions
 
